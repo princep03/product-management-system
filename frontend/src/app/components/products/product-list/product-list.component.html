@@ -1,0 +1,165 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="products-title">Products</h1>
+      <p class="page-subtitle">Manage your product catalog</p>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button class="btn btn-secondary" id="btn-csv-dl" (click)="downloadCsv()"><lucide-icon name="file-text" [size]="16" style="margin-right: 6px;"></lucide-icon> CSV</button>
+      <button class="btn btn-secondary" id="btn-xlsx-dl" (click)="downloadXlsx()"><lucide-icon name="database" [size]="16" style="margin-right: 6px;"></lucide-icon> XLSX</button>
+      <button class="btn btn-primary" id="btn-add-product" (click)="openModal()">+ Add Product</button>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <span class="search-icon"><lucide-icon name="search" [size]="18"></lucide-icon></span>
+      <input type="text" class="search-input" id="product-search" placeholder="Search products..."
+        [(ngModel)]="searchTerm" (input)="onSearch()" />
+    </div>
+    <div class="search-input-wrapper" style="max-width: 250px;">
+      <span class="search-icon"><lucide-icon name="tag" [size]="18"></lucide-icon></span>
+      <input type="text" class="search-input" id="category-search" placeholder="Filter by category..."
+        [(ngModel)]="categoryFilter" (input)="onSearch()" />
+    </div>
+    <select class="form-select" id="sort-select" [(ngModel)]="sortOrder" (change)="loadProducts()"
+      style="max-width: 200px;">
+      <option value="desc">Price: High → Low</option>
+      <option value="asc">Price: Low → High</option>
+    </select>
+  </div>
+
+  <!-- Product Table -->
+  <div class="data-table-wrapper">
+    <table class="data-table" id="products-table">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Unique ID</th>
+          <th>Name</th>
+          <th class="sortable" (click)="toggleSort()">
+            Price {{ sortOrder === 'asc' ? '↑' : '↓' }}
+          </th>
+          <th>Category</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="products.length > 0; else noProducts">
+          <tr *ngFor="let product of products">
+            <td>
+              <ng-container *ngIf="product.image; else noImage">
+                <img class="product-thumb" [src]="getImageUrl(product.image)" [alt]="product.name" />
+              </ng-container>
+              <ng-template #noImage>
+                <div class="product-thumb-placeholder"><lucide-icon name="camera" [size]="20"></lucide-icon></div>
+              </ng-template>
+            </td>
+            <td><span class="badge badge-purple">{{ product.uniqueId }}</span></td>
+            <td style="color: var(--text-primary); font-weight: 500;">{{ product.name }}</td>
+            <td style="color: var(--success); font-weight: 600;">{{ product.price | currency:'INR' }}</td>
+            <td>
+              <span *ngIf="product.category" class="badge badge-green">{{ product.category.name }}</span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-ghost btn-sm" (click)="editProduct(product)"><lucide-icon name="edit-2" [size]="16"></lucide-icon></button>
+                <button class="btn btn-ghost btn-sm" style="color: var(--danger);"
+                  (click)="confirmDeleteProduct(product)"><lucide-icon name="trash-2" [size]="16"></lucide-icon></button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <ng-template #noProducts>
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-state-icon"><lucide-icon name="package" [size]="48"></lucide-icon></div>
+                <div class="empty-state-text">No products found</div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div *ngIf="totalPages > 0" class="pagination">
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalItems) }} of {{
+        totalItems }}
+      </div>
+      <div class="pagination-controls">
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">‹</button>
+        <button *ngFor="let p of pageNumbers" class="pagination-btn" [class.active]="p === currentPage"
+          (click)="goToPage(p)">{{ p }}</button>
+        <button class="pagination-btn" [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ editingProduct ? 'Edit' : 'Add' }} Product</h2>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      <form (ngSubmit)="saveProduct()">
+        <div class="form-group">
+          <label class="form-label" for="product-name">Product Name</label>
+          <input type="text" id="product-name" class="form-input" [(ngModel)]="formName" name="name"
+            placeholder="Product name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="product-price">Price</label>
+          <input type="number" id="product-price" class="form-input" [(ngModel)]="formPrice" name="price"
+            placeholder="0.00" step="0.01" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="product-category">Category</label>
+          <select id="product-category" class="form-select" [(ngModel)]="formCategoryId" name="categoryId" required>
+            <option value="">Select a category</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Product Image</label>
+          <div class="file-upload-area" (click)="imageInput.click()">
+            <div class="file-upload-icon"><lucide-icon name="camera" [size]="32"></lucide-icon></div>
+            <div class="file-upload-text">
+              <ng-container *ngIf="formImage; else noFormImage">
+                {{ formImage.name }}
+              </ng-container>
+              <ng-template #noFormImage>
+                Click to upload <span>JPEG, PNG, or WebP</span>
+              </ng-template>
+            </div>
+            <div class="file-upload-hint">Max 5MB</div>
+          </div>
+          <input #imageInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelect($event)"
+            style="display: none;" />
+        </div>
+        <div *ngIf="modalError" class="toast toast-error" style="min-width: auto; margin-bottom: 12px;">
+          <span><lucide-icon name="alert-triangle" [size]="16"></lucide-icon></span> {{ modalError }}
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <span *ngIf="saving" class="loading-spinner"></span>
+            {{ editingProduct ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <app-confirm-dialog [isOpen]="showDeleteConfirm" title="Delete Product?"
+    [message]="'Are you sure you want to delete &quot;<strong>' + (productToDelete?.name || '') + '</strong>&quot;?'"
+    confirmText="Delete" confirmButtonClass="btn btn-primary" style="--danger: #dc3545;" (confirm)="deleteProduct()"
+    (cancel)="cancelDelete()">
+  </app-confirm-dialog>
+</div>

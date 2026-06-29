@@ -1,0 +1,63 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="dashboard-title">Dashboard</h1>
+      <p class="page-subtitle">Overview of your product management system</p>
+    </div>
+  </div>
+
+  <div class="grid-stats">
+    <div class="stat-card">
+      <div class="stat-icon purple"><lucide-icon name="users" [size]="24"></lucide-icon></div>
+      <div>
+        <div class="stat-value">{{ userCount }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><lucide-icon name="tag" [size]="24"></lucide-icon></div>
+      <div>
+        <div class="stat-value">{{ categoryCount }}</div>
+        <div class="stat-label">Categories</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><lucide-icon name="package" [size]="24"></lucide-icon></div>
+      <div>
+        <div class="stat-value">{{ productCount }}</div>
+        <div class="stat-label">Products</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="glass-card">
+      <h3 style="margin-bottom: 16px; font-weight: 700;">Quick Actions</h3>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="/categories" class="btn btn-secondary" style="justify-content: flex-start;">
+          Manage Categories
+        </a>
+        <a href="/products" class="btn btn-secondary" style="justify-content: flex-start;">
+          Manage Products
+        </a>
+        <a href="/products/bulk-upload" class="btn btn-secondary" style="justify-content: flex-start;">
+          Bulk Upload Products
+        </a>
+      </div>
+    </div>
+    <div class="glass-card">
+      <h3 style="margin-bottom: 16px; font-weight: 700;">Export Reports</h3>
+      <p style="color: var(--text-muted); margin-bottom: 16px; font-size: 14px;">
+        Download product reports in CSV or XLSX format. Files are streamed to avoid timeouts.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-primary" id="btn-csv-report" (click)="downloadCsv()">
+          CSV Report
+        </button>
+        <button class="btn btn-success" id="btn-xlsx-report" (click)="downloadXlsx()">
+          XLSX Report
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

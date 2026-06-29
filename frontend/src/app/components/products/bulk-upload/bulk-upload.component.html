@@ -1,0 +1,94 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="bulk-upload-title">Bulk Upload</h1>
+      <p class="page-subtitle">Upload products in bulk using a CSV file</p>
+    </div>
+  </div>
+
+  <div class="glass-card" style="max-width: 700px;">
+    <div class="file-upload-area" [class.drag-over]="isDragOver" (click)="fileInput.click()"
+      (dragover)="onDragOver($event)" (dragleave)="isDragOver = false" (drop)="onDrop($event)">
+      <div class="file-upload-icon"><lucide-icon name="upload-cloud" [size]="48"></lucide-icon></div>
+      <div class="file-upload-text">
+        <ng-container *ngIf="selectedFile; else noFile">
+          <strong>{{ selectedFile.name }}</strong> ({{ formatFileSize(selectedFile.size) }})
+        </ng-container>
+        <ng-template #noFile>
+          Drag & drop your CSV file here, or <span>click to browse</span>
+        </ng-template>
+      </div>
+      <div class="file-upload-hint">CSV format: name, price, category_id (or category name). Max 50MB.</div>
+    </div>
+    <input #fileInput type="file" accept=".csv" (change)="onFileSelect($event)" style="display: none;" />
+
+    <div *ngIf="selectedFile" style="margin-top: 20px; display: flex; gap: 12px;">
+      <button class="btn btn-primary" id="btn-start-upload" (click)="upload()" [disabled]="uploading">
+        <ng-container *ngIf="uploading; else notUploading">
+          <span class="loading-spinner"></span> Uploading...
+        </ng-container>
+        <ng-template #notUploading>
+          <lucide-icon name="upload-cloud" [size]="16" style="margin-right: 6px;"></lucide-icon> Start Upload
+        </ng-template>
+      </button>
+      <button class="btn btn-secondary" (click)="clearFile()">Clear</button>
+    </div>
+
+    <div *ngIf="error" class="toast toast-error" style="margin-top: 20px; min-width: auto;">
+      <span><lucide-icon name="alert-triangle" [size]="16"></lucide-icon></span> {{ error }}
+    </div>
+  </div>
+
+  <div *ngIf="result" class="glass-card" style="max-width: 700px; margin-top: 20px;">
+    <h3 style="margin-bottom: 16px; font-weight: 700;">Upload Results</h3>
+    <div class="grid-stats" style="margin-bottom: 16px;">
+      <div class="stat-card">
+        <div class="stat-icon blue"><lucide-icon name="bar-chart-2" [size]="24"></lucide-icon></div>
+        <div>
+          <div class="stat-value">{{ result.total }}</div>
+          <div class="stat-label">Total Rows</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><lucide-icon name="check-circle" [size]="24"></lucide-icon></div>
+        <div>
+          <div class="stat-value">{{ result.inserted }}</div>
+          <div class="stat-label">Inserted</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><lucide-icon name="alert-triangle" [size]="24"></lucide-icon></div>
+        <div>
+          <div class="stat-value">{{ result.failed }}</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="result.errors.length > 0">
+      <h4 style="margin-bottom: 10px; color: var(--danger);">Errors</h4>
+      <div
+        style="max-height: 200px; overflow-y: auto; background: var(--bg-glass); border-radius: var(--radius-md); padding: 12px;">
+        <div *ngFor="let err of result.errors; let i = index"
+          style="font-size: 13px; color: var(--text-secondary); padding: 4px 0; border-bottom: 1px solid var(--border-color);">
+          <strong>Row {{ err.row }}:</strong> {{ err.message }}
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="glass-card" style="max-width: 700px; margin-top: 20px;">
+    <h3 style="margin-bottom: 12px; font-weight: 700;">CSV Format Guide</h3>
+    <p style="color: var(--text-muted); margin-bottom: 12px; font-size: 14px;">
+      Your CSV file should have these columns:
+    </p>
+    <div
+      style="background: var(--bg-glass); border-radius: var(--radius-md); padding: 16px; font-family: monospace; font-size: 13px; color: var(--accent-primary);">
+      name,price,category_id<br />
+      "Wireless Mouse",29.99,electronics-cat-id<br />
+      "USB Cable",9.99,electronics-cat-id<br />
+      "T-Shirt",19.99,clothing-cat-id
+    </div>
+
+  </div>
+</div>

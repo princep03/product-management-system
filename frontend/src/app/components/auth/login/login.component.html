@@ -1,0 +1,36 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1 class="auth-title" id="login-title">Welcome Back</h1>
+    <p class="auth-subtitle">Sign in to your account</p>
+
+    <div *ngIf="error" class="toast toast-error" style="margin-bottom: 20px; min-width: auto;">
+      <span><lucide-icon name="alert-triangle" [size]="16"></lucide-icon></span> {{ error }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()" id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email</label>
+        <input type="email" id="login-email" class="form-input" [(ngModel)]="email" name="email"
+          placeholder="you&#64;example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" class="form-input" [(ngModel)]="password" name="password"
+          placeholder="Enter your password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;" id="btn-login"
+        [disabled]="loading">
+        <ng-container *ngIf="loading; else notLoading">
+          <span class="loading-spinner"></span> Signing in...
+        </ng-container>
+        <ng-template #notLoading>
+          Sign In
+        </ng-template>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a routerLink="/register">Create one</a>
+    </div>
+  </div>
+</div>

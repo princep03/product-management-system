@@ -1,0 +1,77 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="users-title">Users</h1>
+      <p class="page-subtitle">Manage system users</p>
+    </div>
+  </div>
+
+  <div class="data-table-wrapper">
+    <table class="data-table" id="users-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Email</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="users.length > 0; else noUsers">
+          <tr *ngFor="let user of users">
+            <td><span class="badge badge-purple" style="font-size: 11px;">{{ user.id.slice(0, 8) }}...</span></td>
+            <td style="color: var(--text-primary); font-weight: 500;">{{ user.email }}</td>
+            <td>{{ user.createdAt | date:'medium' }}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-ghost btn-sm" (click)="editUser(user)"><lucide-icon name="edit-2" [size]="16" style="margin-right: 4px;"></lucide-icon> Edit</button>
+                <button class="btn btn-ghost btn-sm" style="color: var(--danger);" (click)="confirmDeleteUser(user)"><lucide-icon name="trash-2" [size]="16" style="margin-right: 4px;"></lucide-icon> Delete</button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <ng-template #noUsers>
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <div class="empty-state-icon"><lucide-icon name="users" [size]="48"></lucide-icon></div>
+                <div class="empty-state-text">No users found</div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit User</h2>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      <form (ngSubmit)="saveUser()">
+        <div class="form-group">
+          <label class="form-label" for="user-email">Email</label>
+          <input type="email" id="user-email" class="form-input" [(ngModel)]="editEmail" name="email" required />
+        </div>
+        <div *ngIf="modalError" class="toast toast-error" style="min-width: auto; margin-bottom: 12px;">
+          <span><lucide-icon name="alert-triangle" [size]="16"></lucide-icon></span> {{ modalError }}
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <span *ngIf="saving" class="loading-spinner"></span>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog [isOpen]="showDeleteConfirm" title="Delete User?"
+    [message]="'Are you sure you want to delete user &quot;<strong>' + (userToDelete?.email || '') + '</strong>&quot;?<br><br>This action cannot be undone.'"
+    confirmText="Delete" confirmButtonClass="btn btn-primary" style="--danger: #dc3545;" (confirm)="deleteUser()"
+    (cancel)="cancelDelete()">
+  </app-confirm-dialog>
+</div>

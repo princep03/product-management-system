@@ -1,0 +1,15 @@
+<div *ngIf="isOpen" class="modal-overlay" (click)="onCancel()">
+  <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 400px; text-align: center;">
+    <div class="modal-header" style="justify-content: center; border-bottom: none; padding-bottom: 0;">
+      <h2 class="modal-title">{{ title }}</h2>
+    </div>
+    <div style="padding: 20px 0;">
+      <p [innerHTML]="message"></p>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">This action cannot be undone.</p>
+    </div>
+    <div class="modal-actions" style="justify-content: center; gap: 16px;">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">{{ cancelText }}</button>
+      <button type="button" [class]="confirmButtonClass" (click)="onConfirm()">{{ confirmText }}</button>
+    </div>
+  </div>
+</div>

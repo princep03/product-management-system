@@ -1,0 +1,82 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="categories-title">Categories</h1>
+      <p class="page-subtitle">Manage your product categories</p>
+    </div>
+    <button class="btn btn-primary" id="btn-add-category" (click)="openModal()">
+      <span>+</span> Add Category
+    </button>
+  </div>
+
+  <div class="data-table-wrapper">
+    <table class="data-table" id="categories-table">
+      <thead>
+        <tr>
+          <th>Unique ID</th>
+          <th>Name</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="categories.length > 0; else noCategories">
+          <tr *ngFor="let cat of categories">
+            <td><span class="badge badge-purple">{{ cat.uniqueId }}</span></td>
+            <td style="color: var(--text-primary); font-weight: 500;">{{ cat.name }}</td>
+            <td>{{ cat.createdAt | date:'mediumDate' }}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-ghost btn-sm" (click)="editCategory(cat)"><lucide-icon name="edit-2" [size]="16" style="margin-right: 4px;"></lucide-icon> Edit</button>
+                <button class="btn btn-ghost btn-sm" style="color: var(--danger);"
+                  (click)="confirmDeleteCategory(cat)"><lucide-icon name="trash-2" [size]="16" style="margin-right: 4px;"></lucide-icon> Delete</button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <ng-template #noCategories>
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <div class="empty-state-icon"><lucide-icon name="tag" [size]="48"></lucide-icon></div>
+                <div class="empty-state-text">No categories yet. Create your first one!</div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ editingCategory ? 'Edit' : 'Add' }} Category</h2>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      <form (ngSubmit)="saveCategory()">
+        <div class="form-group">
+          <label class="form-label" for="category-name">Category Name</label>
+          <input type="text" id="category-name" class="form-input" [(ngModel)]="categoryName" name="name"
+            placeholder="e.g. Electronics, Clothing..." required />
+        </div>
+        <div *ngIf="modalError" class="toast toast-error" style="min-width: auto; margin-bottom: 12px;">
+          <span><lucide-icon name="alert-triangle" [size]="16"></lucide-icon></span> {{ modalError }}
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <span *ngIf="saving" class="loading-spinner"></span>
+            {{ editingCategory ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog [isOpen]="showDeleteConfirm" title="Delete Category?"
+    [message]="'Are you sure you want to delete &quot;<strong>' + (categoryToDelete?.name || '') + '</strong>&quot;?<br><br>This will also delete all associated products.'"
+    confirmText="Delete" confirmButtonClass="btn btn-primary" style="--danger: #dc3545;" (confirm)="deleteCategory()"
+    (cancel)="cancelDelete()">
+  </app-confirm-dialog>
+</div>
